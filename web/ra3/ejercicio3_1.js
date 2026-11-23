@@ -21,7 +21,7 @@ let conteoAdelante = 0;
 function historial() {
     conteoHistorial.push(iframe.contentWindow.history);
     conteoAdelante++;
-    alert(conteoHistorial.length + " - " + conteoAdelante)
+    //alert(conteoHistorial.length + " - " + conteoAdelante)
 
 
     if (conteoAdelante < conteoHistorial.length) {
@@ -55,7 +55,54 @@ function atras() {
     if (conteoHistorial.length >= 2 && conteoAdelante > 1) {
         conteoAdelante -= 2;
         conteoHistorial.pop();
-        iframe.contentWindow.history.back()
+        iframe.contentWindow.history.back();
     }
 
+}
+
+
+
+//Ejercicio 3.3
+const pUsuario = document.querySelector("#nombre-usuario");
+const botonesUsuario = document.querySelectorAll("#nombre-usuario ~ button");
+botonesUsuario[0].onclick = () => crearCookie("username");
+botonesUsuario[1].onclick = () => borrarCookie();
+chequearCookie("username");
+
+
+function crearCookie(cname)    {
+    const username = prompt("Por favor introduzca su nombre:");
+    if (username != "" && username != null) {
+        document.cookie = `${cname}=${username}`
+    }
+    pUsuario.textContent = getCookie(cname);
+}
+
+function borrarCookie() {
+    document.cookie = `username=`
+    pUsuario.textContent = 'Anónimo'
+}
+
+
+function chequearCookie(cname) {
+    const username = getCookie(cname);
+    if(username != null && username.trim() != ""){
+        pUsuario.textContent = getCookie(cname);
+    }
+}
+
+function getCookie(cname) {
+    let name = cname + "=";
+    let decodedCookie = decodeURIComponent(document.cookie);
+    let ca = decodedCookie.split(';');
+    for (let i = 0; i < ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0) == ' ') {
+            c = c.substring(1);
+        }
+        if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+        }
+    }
+    return "";
 }
