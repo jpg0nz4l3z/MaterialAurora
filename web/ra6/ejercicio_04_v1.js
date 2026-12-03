@@ -211,10 +211,11 @@ function crearChild(elemen, classname, contenido){
     elemento.className = classname;
     const elementoTextNode = document.createTextNode(contenido);
     elemento.appendChild(elementoTextNode);
+
+    return elemento;
 }
 
 for(let i = 0; i < peliculas.length; i++){
-
     crearPeli(peliculas[i]);
 }
 
