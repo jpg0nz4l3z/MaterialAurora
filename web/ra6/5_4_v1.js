@@ -1,3 +1,23 @@
+/*
+=== CATÁLOGO COMPLETO
+
+Utilizar el array de diez películas de data/peliculas.json (copia y pega los datos en tu js).
+Crear mediante DOM una tarjeta para cada película.
+Cada tarjeta debe contener exactamente:
+
+título
+director
+año
+género
+precio
+valoración
+estado
+
+Las películas no disponibles deben mostrar:
+No disponible
+y las disponibles:
+Disponible
+*/
 
 const peliculas = [
     {
@@ -113,7 +133,6 @@ const peliculas = [
 ]
 
 function crearPeli(peli) {
-
     const article = document.createElement("article");
     article.id = "peliculaDestacada";
     article.className = "card";
@@ -129,35 +148,62 @@ function crearPeli(peli) {
     const div = document.createElement("div");
     div.className = "card__body";
 
+    const titulo = document.createElement("h3");
+    const tituloTexNode = document.createTextNode(peli.titulo);
+    titulo.appendChild(tituloTexNode);
 
-    div.appendChild(crearChild("h3", null, peli.titulo))
+    div.appendChild(titulo)
 
-    div.appendChild(crearChild("p", "card_meta", peli.director))
+    const director = document.createElement("p");
+    director.className = "card__meta";
+    const directorTextNode = document.createTextNode(peli.director);
+    director.appendChild(directorTextNode);
 
-    div.appendChild(crearChild("p", "card_meta", peli.anio))
+    div.appendChild(director);
 
-    div.appendChild(crearChild("p", "card_meta", peli.genero))
+    const anio = document.createElement("p");
+    anio.className = "card__meta";
+    const anioTextNode = document.createTextNode(peli.anio);
+    anio.appendChild(anioTextNode)
 
-    div.appendChild(crearChild("p", "card_meta", peli.precio))
+    div.appendChild(anio)
 
-    div.appendChild(crearChild("p", "card_meta", (peli.disponible?"disponible":"no disponible")))
+    const genero = document.createElement("p");
+    genero.className = "card__meta";
+    const generoTextNode = document.createTextNode(peli.genero);
+    genero.appendChild(generoTextNode)
 
-    div.appendChild(crearChild("p", "card_meta", peli.valoracion))
+    div.appendChild(genero)
+
+    const precio = document.createElement("p");
+    precio.className = "card__meta";
+    const precioTextNode = document.createTextNode(peli.precio + " €");
+    precio.appendChild(precioTextNode)
+
+    div.appendChild(precio)
+
+    const disponible = document.createElement("p");
+    disponible.className = "card__meta";
+    const disponibleTextNode = document.createTextNode(peli.disponible ? "Disponible" : "Agotada");
+    disponible.appendChild(disponibleTextNode)
+
+    div.appendChild(disponible)
+
+    const valoracion = document.createElement("p");
+    valoracion.className = "card__meta";
+    const valoracionTextNode = document.createTextNode(peli.valoracion + " ★");
+    valoracion.appendChild(valoracionTextNode)
+
+    div.appendChild(valoracion)
 
     div.appendChild(crearChild("p", "card__meta", peli.sinopsis))
 
     article.appendChild(div);
 
-    if(peli.disponible){
-        article.className += " disponible";
-    }else{
-        article.className += " agotada"
-    }
-
     document.getElementById("catalogo").appendChild(article);
 }
 
-function crearChild(elemen, classname, contenido){
+function crearChild(elemen, classname, contenido) {
     const elemento = document.createElement(elemen);
     elemento.className = classname;
     const elementoTextNode = document.createTextNode(contenido);
@@ -166,22 +212,6 @@ function crearChild(elemen, classname, contenido){
     return elemento;
 }
 
-for(let i = 0; i < peliculas.length; i++){
-    crearPeli(peliculas[i]);
+for (const peli of peliculas) {
+    crearPeli(peli);
 }
-
-const primeraTarjeta = document.getElementById("catalogo").firstElementChild;
-const segundaTarjeta = document.getElementById("catalogo").children[1];
-
-const titulo = primeraTarjeta.querySelector("h3");
-const valoracion = primeraTarjeta.children[1].children[4];
-console.log(titulo.textContent);
-console.log(valoracion.textContent)
-console.log(segundaTarjeta)
-console.log(primeraTarjeta.parentElement)
-
-
-//parrafo.appendChild(document.createTextNode("Probar"))
-//parrafo.innerHTML = "Probar"
-//con append se pueden añadir varios elemnetos a la vez
-//elemento.append("Hola", document.createElement("h2"), "Adiós");  

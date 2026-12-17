@@ -1,3 +1,25 @@
+
+/*
+=== CATÁLOGO COMPLETO
+
+Utilizar el array de diez películas de data/peliculas.json (copia y pega los datos en tu js).
+Crear mediante DOM una tarjeta para cada película.
+Cada tarjeta debe contener exactamente:
+
+título
+director
+año
+género
+precio
+valoración
+estado
+
+Las películas no disponibles deben mostrar:
+No disponible
+y las disponibles:
+Disponible
+*/
+
 const peliculas = [
     {
         "titulo": "Interstellar",
@@ -111,75 +133,68 @@ const peliculas = [
     }
 ]
 
-let peliculasFiltradas = [];
+function crearPeli(peli) {
+    const article = document.createElement("article");
+    article.id = "peliculaDestacada";
+    article.className = "card";
+    article.style.maxWidth = "320px;";
 
-const contenedorFiltros = document.querySelector(".filters");
+    const img = document.createElement("img");
+    img.className = "card__poster";
+    img.src = "../../" + peli.imagen;
+    img.alt = "Cartel de Interstellar";
 
-//botón buscar
-const botonBuscar = document.createElement("button");
-botonBuscar.textContent = "buscar";
-contenedorFiltros.appendChild(botonBuscar);
-botonBuscar.setAttribute("onclick", "buscarPelicula()");
+    article.appendChild(img)
 
-//botón limpiar
-const botonLimpiar = document.createElement("button");
-botonLimpiar.textContent = "limpiar";
-contenedorFiltros.appendChild(botonLimpiar);
-botonLimpiar.setAttribute("onclick", "limpiarPeliculas()");
+    const div = document.createElement("div");
+    div.className = "card__body";
 
-//checks en generos
-const selectGenero = document.querySelector("#genero");
-selectGenero.multiple = true;
+    div.appendChild(crearChild("h3", null, peli.titulo))
 
+    div.appendChild(crearChild("p", "card__meta", peli.director))
 
-const estado = document.getElementById("estado");
+    div.appendChild(crearChild("p", "card__meta", peli.anio))
 
-function buscarPelicula() {
+    div.appendChild(crearChild("p", "card__meta", peli.genero))
 
-    buscarPorTitulo();
-    ordenarPelicula();
-    filtroGenero();
-    estado.textContent = JSON.stringify(peliculasFiltradas);
-}
+    div.appendChild(crearChild("p", "card__meta", peli.precio + " €"))
 
-function buscarPorTitulo() {
+    div.appendChild(crearChild("p", "card__meta", (peli.disponible ? "Disponible" : "Agotada")))
 
-    const tituloIntroducido = document.getElementById("busqueda").value.toLowerCase();
-    peliculasFiltradas = peliculas.filter(p => p.titulo.toLowerCase().includes(tituloIntroducido));
-}
+    div.appendChild(crearChild("p", "card__meta", peli.valoracion + " ★"))
 
-function ordenarPelicula() {
+    div.appendChild(crearChild("p", "card__meta", peli.sinopsis))
 
-    const selectOrdenar = document.getElementById("orden").value;
+    article.appendChild(div);
 
-    switch (selectOrdenar) {
-        case "titulo":
-            peliculasFiltradas = peliculasFiltradas.sort((a, b) => a.titulo - b.titulo);
-            break;
-        case "precioAsc":
-            peliculasFiltradas = peliculasFiltradas.sort((a, b) => a.precio - b.precio);
-            break;
-        case "precioDesc":
-            peliculasFiltradas = peliculasFiltradas.sort((a, b) => b.precio - a.precio);
-            break;
-        case "valoracionDesc":
-            peliculasFiltradas = peliculasFiltradas.sort((a, b) => b.valoracion - a.valoracion);
-            break;
+    if (peli.disponible) {
+        article.className += " disponible";
+    } else {
+        article.className += " agotada"
     }
 
+    document.getElementById("catalogo").appendChild(article);
 }
 
-function limpiarPeliculas() {
+function crearChild(elemen, classname, contenido) {
+    const elemento = document.createElement(elemen);
+    elemento.className = classname;
+    const elementoTextNode = document.createTextNode(contenido);
+    elemento.appendChild(elementoTextNode);
 
-    peliculasFiltradas = peliculas;
-    estado.textContent = JSON.stringify(peliculasFiltradas);
+    return elemento;
 }
 
-function filtroGenero(){
-
-    const generosSeleccionados = selectGenero.querySelectorAll("option:checked");
-    const generos = Array.from(generosSeleccionados).map(o => {
-        return o.value
-    });
-    peliculasFiltradas = peliculasFiltradas.filter(p => generos.includes(p.genero) || generos.includes(""))
+for (const peli of peliculas) {
+    crearPeli(peli);
 }
+
+const primeraTarjeta = document.getElementById("catalogo").firstElementChild;
+const segundaTarjeta = document.getElementById("catalogo").children[1];
+
+const titulo = primeraTarjeta.querySelector("h3");
+const valoracion = primeraTarjeta.children[1].children[4];
+console.log(titulo.textContent);
+console.log(valoracion.textContent);
+console.log(segundaTarjeta);
+console.log(primeraTarjeta.parentElement);

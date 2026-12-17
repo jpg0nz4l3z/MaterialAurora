@@ -1,4 +1,19 @@
+/*
+=== SISTEMA INTERACTIVO DE CATÁLOGO
+Objetivo:
+Implementar un sistema de filtrado, búsqueda y ordenamiento del catálogo que has construido en el ejercicio anterior, sin modificar el HTML. Tienes un ejemplo con estilos en aurora_catalogo.html.
 
+Requisitos:
+Crear controles interactivos en el DOM:
+Input de búsqueda (por título)
+Select de ordenamiento (por título, año, calificación)
+Checkboxes de géneros (filtros múltiples)
+Botón de "Buscar"
+Botón "Limpiar"
+Actualizar el catálogo al cambiar los filtros y pulsar el botón "Buscar".
+Limpiar todos los selectores y devolver el catálogo completo al orden por defecto, al pulsar "Limpiar".
+Utilizar la propiedad onclick para la interacción de los botones.
+*/
 const peliculas = [
     {
         "titulo": "Interstellar",
@@ -112,20 +127,105 @@ const peliculas = [
     }
 ]
 
+let peliculasFiltradas = [];
+
+const contenedorFiltros = document.querySelector(".filters");
+
+//botón buscar
+const botonBuscar = document.createElement("button");
+botonBuscar.textContent = "buscar";
+contenedorFiltros.appendChild(botonBuscar);
+botonBuscar.setAttribute("onclick", "buscarPelicula()");
+
+//botón limpiar
+const botonLimpiar = document.createElement("button");
+botonLimpiar.textContent = "limpiar";
+contenedorFiltros.appendChild(botonLimpiar);
+botonLimpiar.setAttribute("onclick", "limpiarPeliculas()");
+
+//checks en generos
+const selectGenero = document.querySelector("#genero");
+selectGenero.multiple = true;
+
+//añadir opción de año al select
+const selectOrden = document.querySelector("#orden");
+const optionAnio = document.createElement("option");
+optionAnio.value = "año";
+optionAnio.textContent = "Año";
+
+selectOrden.appendChild(optionAnio);
+
+
+const estado = document.getElementById("estado");
+estado.classList.add("catalog");
+
+function buscarPelicula() {
+    buscarPorTitulo();
+    filtroGenero();
+    ordenarPelicula();
+    //estado.textContent = JSON.stringify(peliculasFiltradas);
+    estado.innerHTML = "";
+
+    peliculasFiltradas.forEach(p => {
+        estado.appendChild(crearPeli(p));
+    })
+}
+
+function buscarPorTitulo() {
+    const tituloIntroducido = document.getElementById("busqueda").value.toLowerCase();
+    peliculasFiltradas = peliculas.filter(p => p.titulo.toLowerCase().includes(tituloIntroducido));
+}
+
+function ordenarPelicula() {
+
+    const selectOrdenar = document.getElementById("orden").value;
+
+    switch (selectOrdenar) {
+        case "titulo":
+            peliculasFiltradas = peliculasFiltradas.sort((a, b) => a.titulo.localeCompare(b.titulo));
+            break;
+        case "precioAsc":
+            peliculasFiltradas = peliculasFiltradas.sort((a, b) => a.precio - b.precio);
+            break;
+        case "precioDesc":
+            peliculasFiltradas = peliculasFiltradas.sort((a, b) => b.precio - a.precio);
+            break;
+        case "valoracionDesc":
+            peliculasFiltradas = peliculasFiltradas.sort((a, b) => b.valoracion - a.valoracion);
+            break;
+        case "año":
+            peliculasFiltradas = peliculasFiltradas.sort((a, b) => a.anio - b.anio);
+            break;
+    }
+
+}
+
+function limpiarPeliculas() {
+    document.getElementById("busqueda").value = "";
+    document.getElementById("orden").value = "titulo";
+    selectGenero.selectedIndex = 0;
+
+    peliculasFiltradas = [...peliculas];
+
+    //estado.textContent = JSON.stringify(peliculasFiltradas);
+    estado.innerHTML = "";
+
+    peliculasFiltradas.forEach(p => {
+        estado.appendChild(crearPeli(p));
+    })
+}
+
+function filtroGenero() {
+    const generos = Array.from(selectGenero.selectedOptions).map(o => o.value);
+
+    if (generos.length > 0) {
+        peliculasFiltradas = peliculasFiltradas.filter(p => p != "" && generos.includes(p.genero));
+    }
+}
+
+
+//de ejercicio anterior
 function crearPeli(peli) {
-
-    /*
-            "titulo": "Interstellar", CHECK
-        "director": "Christopher Nolan", CHECK
-        "anio": 2014, CHECK
-        "genero": "Ciencia ficción",
-        "precio": 3.99,
-        "disponible": true,
-        "valoracion": 4.8,
-        "sinopsis": "Un grupo de exploradores viaja más allá de nuestra galaxia en busca de un nuevo hogar para la humanidad.",
-        "imagen": "img/interstellar.jpg" CHECK
-        */
-
     const article = document.createElement("article");
     article.id = "peliculaDestacada";
     article.className = "card";
@@ -141,72 +241,34 @@ function crearPeli(peli) {
     const div = document.createElement("div");
     div.className = "card__body";
 
-    const titulo = document.createElement("h3");
-    const tituloTexNode = document.createTextNode(peli.titulo);
-    titulo.appendChild(tituloTexNode);
+    div.appendChild(crearChild("h3", null, peli.titulo))
 
-    div.appendChild(titulo)
+    div.appendChild(crearChild("p", "card__meta", peli.director))
 
-    const director = document.createElement("p");
-    director.className = "card__meta";
-    const directorTextNode = document.createTextNode(peli.director);
-    director.appendChild(directorTextNode);
+    div.appendChild(crearChild("p", "card__meta", peli.anio))
 
-    div.appendChild(director);
+    div.appendChild(crearChild("p", "card__meta", peli.genero))
 
-    const anio = document.createElement("p");
-    director.className = "card__meta";
-    const anioTextNode = document.createTextNode(peli.anio);
-    anio.appendChild(anioTextNode)
+    div.appendChild(crearChild("p", "card__meta", peli.precio + " €"))
 
-    div.appendChild(anio)
+    div.appendChild(crearChild("p", "card__meta", (peli.disponible ? "Disponible" : "Agotada")))
 
-    const genero = document.createElement("p");
-    genero.className = "card__meta";
-    const generoTextNode = document.createTextNode(peli.genero);
-    genero.appendChild(generoTextNode)
-
-    div.appendChild(genero)
-
-    const precio = document.createElement("p");
-    precio.className = "card__meta";
-    const precioTextNode = document.createTextNode(peli.precio);
-    precio.appendChild(precioTextNode)
-
-    div.appendChild(precio)
-
-    const disponible = document.createElement("p");
-    disponible.className = "card__meta";
-    const disponibleTextNode = document.createTextNode(peli.disponible);
-    disponible.appendChild(disponibleTextNode)
-
-    div.appendChild(disponible)
-
-    const valoracion = document.createElement("p");
-    valoracion.className = "card__meta";
-    const valoracionTextNode = document.createTextNode(peli.valoracion);
-    valoracion.appendChild(valoracionTextNode)
-
-    div.appendChild(valoracion)
-
-    /*const sinopsis = document.createElement("p");
-    sinopsis.className = "card__meta";
-    const sinopsisTextNode = document.createTextNode(peli.sinopsis);
-    sinopsis.appendChild(sinopsisTextNode)*/
-
+    div.appendChild(crearChild("p", "card__meta", peli.valoracion + " ★"))
 
     div.appendChild(crearChild("p", "card__meta", peli.sinopsis))
 
-
-
     article.appendChild(div);
 
-    document.getElementById("catalogo").appendChild(article);
+    if (peli.disponible) {
+        article.className += " disponible";
+    } else {
+        article.className += " agotada"
+    }
 
-
+    return article;
 }
 
-function crearChild(elemen, classname, contenido){
+function crearChild(elemen, classname, contenido) {
     const elemento = document.createElement(elemen);
     elemento.className = classname;
     const elementoTextNode = document.createTextNode(contenido);
@@ -214,12 +276,3 @@ function crearChild(elemen, classname, contenido){
 
     return elemento;
 }
-
-for(let i = 0; i < peliculas.length; i++){
-    crearPeli(peliculas[i]);
-}
-
-
-
-//parrafo.appendChild(document.createTextNode("Probar"))
-//parrafo.innerHTML = "Probar"

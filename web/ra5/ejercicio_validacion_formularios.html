@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<!-- saved from url=(0109)https://aulavirtual33.educa.madrid.org/ies.quevedo.madrid/pluginfile.php/163105/mod_page/content/2/index.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>75 - Validación de formularios</title>
+  <style>
+    :root {
+      --bg: #f3f5fb;
+      --surface: #ffffff;
+      --border: #dfe3ee;
+      --text: #1b2033;
+      --muted: #69708a;
+      --accent: #4f46e5;
+      --accent-soft: #eef0ff;
+      --error: #d92d20;
+      --error-soft: #fff1f0;
+      --ok: #12a150;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 0 0, #e4e8ff 0, transparent 40%), var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 28px;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      align-items: start;
+    }
+
+    /* --- Panel lateral con la tarjeta --- */
+    aside {
+      position: sticky;
+      top: 28px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -.02em;
+    }
+
+    .brand-title+p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .card-scene {
+      perspective: 900px;
+    }
+
+    .credit-card {
+      position: relative;
+      aspect-ratio: 1.586;
+      transform-style: preserve-3d;
+      transition: transform .6s cubic-bezier(.3, .7, .3, 1);
+    }
+
+    .credit-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      padding: 20px 22px;
+      border-radius: 18px;
+      color: #fff;
+      backface-visibility: hidden;
+      background: linear-gradient(135deg, var(--card-from, #334155), var(--card-to, #0f172a));
+      box-shadow: 0 20px 40px -18px #1e1b4b99;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background .4s;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      padding: 22px 0;
+      justify-content: flex-start;
+      gap: 18px;
+    }
+
+    .card-back .stripe {
+      height: 40px;
+      background: #0b0b12;
+    }
+
+    .card-back .signature {
+      margin: 0 22px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      color: #1b2033;
+      font-family: ui-monospace, Menlo, monospace;
+      background: repeating-linear-gradient(45deg, #fff, #fff 6px, #f1f1f1 6px, #f1f1f1 12px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chip {
+      width: 40px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f7d774, #c9a13b);
+    }
+
+    .card-brand {
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: .02em;
+    }
+
+    .card-number {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 1.28rem;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: .8rem;
+      text-transform: uppercase;
+    }
+
+    .card-bottom small {
+      display: block;
+      opacity: .65;
+      font-size: .62rem;
+    }
+
+    .tips {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .tips h2 {
+      margin: 0 0 6px;
+      font-size: .9rem;
+      color: var(--text);
+    }
+
+    .tips ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .tips code {
+      color: var(--accent);
+      font-size: .8rem;
+    }
+
+    /* --- Formulario --- */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px -30px #1e1b4b55;
+    }
+
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .form-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .demo-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ghost {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+    }
+
+    .ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    legend {
+      padding: 0;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--accent);
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+      align-content: start;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: .88rem;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input:not([type="checkbox"]) {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      color: inherit;
+      background: #fbfcff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    /* :user-invalid solo se aplica cuando el usuario ya ha interactuado con el campo
+       (a diferencia de :invalid, que marcaría en rojo el formulario vacío al cargar) */
+    input:user-invalid,
+    input[aria-invalid="true"] {
+      border-color: var(--error);
+      background: var(--error-soft);
+    }
+
+    input:user-invalid:focus-visible,
+    input[aria-invalid="true"]:focus-visible {
+      box-shadow: 0 0 0 4px #d92d2022;
+    }
+
+    input:user-valid:not([aria-invalid="true"]),
+    input[aria-invalid="false"] {
+      border-color: var(--ok);
+    }
+
+    .badge {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      translate: 0 -50%;
+      font-size: .7rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--badge, #94a3b8);
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+    }
+
+    .badge.is-visible {
+      opacity: 1;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      translate: 0 -50%;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 6px;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+
+    .error {
+      margin: 0;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--error);
+    }
+
+    .error:empty {
+      display: none;
+    }
+
+    .error::before {
+      content: '⚠ ';
+    }
+
+    .strength {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      height: 4px;
+    }
+
+    .strength span {
+      border-radius: 4px;
+      background: var(--border);
+      transition: background .2s;
+    }
+
+    .checkbox {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-weight: 500;
+    }
+
+    .checkbox input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+    }
+
+    .summary {
+      border: 1.5px solid var(--error);
+      background: var(--error-soft);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .summary:focus {
+      outline: 3px solid #d92d2033;
+    }
+
+    .summary h3 {
+      margin: 0 0 6px;
+      font-size: .95rem;
+      color: var(--error);
+    }
+
+    .summary ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: .86rem;
+    }
+
+    .summary a {
+      color: var(--text);
+    }
+
+    .submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, var(--accent));
+      cursor: pointer;
+      box-shadow: 0 12px 24px -12px var(--accent);
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 20px;
+      padding: 28px;
+      width: min(420px, calc(100% - 32px));
+      text-align: center;
+      box-shadow: 0 30px 80px -20px #1e1b4b88;
+    }
+
+    dialog::backdrop {
+      background: #1b203366;
+      backdrop-filter: blur(3px);
+    }
+
+    dialog dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      text-align: left;
+      font-size: .9rem;
+    }
+
+    dialog dt {
+      color: var(--muted);
+    }
+
+    dialog dd {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        max-width: 420px;
+      }
+
+      .concepts {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      fieldset {
+        grid-template-columns: 1fr;
+      }
+
+      .form-card {
+        padding: 18px;
+      }
+    }
+
+    /* Espacio extra abajo para que el logo de la web no tape el final del formulario */
+    @media (min-width: 640px) {
+      .layout {
+        padding-bottom: 160px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside>
+      <div>
+        <h1 class="brand-title">Validación de formularios</h1>
+        <p>Constraint Validation API + mensajes a medida</p>
+      </div>
+
+      <div class="card-scene" aria-hidden="true">
+        <div class="credit-card" id="card-preview">
+          <div class="card-face">
+            <div class="card-top">
+              <div class="chip"></div>
+              <span class="card-brand" id="preview-brand">TARJETA</span>
+            </div>
+            <div class="card-number" id="preview-number">•••• •••• •••• ••••</div>
+            <div class="card-bottom">
+              <div><small>Titular</small><span id="preview-name">Tu nombre</span></div>
+              <div><small>Caduca</small><span id="preview-expiry">MM/AA</span></div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="stripe"></div>
+            <div class="signature" id="preview-cvc">•••</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tips">
+        <h2>Tarjetas de prueba (pasan Luhn)</h2>
+        <ul>
+          <li>Visa <code>4242 4242 4242 4242</code></li>
+          <li>Mastercard <code>5555 5555 5555 4444</code></li>
+          <li>Amex <code>3782 822463 10005</code></li>
+        </ul>
+      </div>
+
+      <div class="tips concepts">
+        <h2>Objetivo de la actividad</h2>
+        <p>Implementa con JavaScript la validación del formulario y muestra mensajes claros junto a cada campo.</p>
+        <ul>
+          <li>Comprueba campos obligatorios y los formatos de email y teléfono.</li>
+          <li>Valida contraseña y confirmación, mayoría de edad y DNI/NIE.</li>
+          <li>Comprueba tarjeta (Luhn), caducidad, CVC y aceptación de condiciones.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="form-card">
+      <div class="form-header">
+        <h2>Crea tu cuenta premium</h2>
+        <div class="demo-buttons">
+          <button class="ghost" type="button" id="fill-valid">✓ Datos válidos</button>
+          <button class="ghost" type="button" id="fill-invalid">✗ Datos con errores</button>
+        </div>
+      </div>
+
+      <div class="summary" id="summary" role="alert" tabindex="-1" hidden=""></div>
+
+      <form id="form" novalidate="">
+        <fieldset>
+          <legend>Datos personales</legend>
+
+          <div class="field full">
+            <label for="name">Nombre completo</label>
+            <input id="name" name="name" autocomplete="name" aria-describedby="name-error">
+            <p class="error" id="name-error"></p>
+          </div>
+
+          <div class="field full">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="text" autocomplete="email" aria-describedby="email-error">
+            <p class="error" id="email-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-error">
+              <button class="toggle-password" type="button" id="toggle-password" aria-label="Mostrar contraseña">👁️</button>
+            </div>
+            <div class="strength" id="strength" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <p class="hint" id="password-hint">Mínimo 8 caracteres con mayúscula, minúscula y número</p>
+            <p class="error" id="password-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="confirm">Repite la contraseña</label>
+            <input id="confirm" name="confirm" type="password" autocomplete="new-password" aria-describedby="confirm-error">
+            <p class="error" id="confirm-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="birthdate">Fecha de nacimiento</label>
+            <input id="birthdate" name="birthdate" type="date" aria-describedby="birthdate-hint birthdate-error">
+            <p class="hint" id="birthdate-hint">Debes ser mayor de 18 años</p>
+            <p class="error" id="birthdate-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">Teléfono</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="612 345 678" aria-describedby="phone-error">
+            <p class="error" id="phone-error"></p>
+          </div>
+
+          <div class="field full">
+            <label for="dni">DNI / NIE</label>
+            <input id="dni" name="dni" autocomplete="off" placeholder="12345678Z" aria-describedby="dni-hint dni-error">
+            <p class="hint" id="dni-hint">Comprobamos la letra de control</p>
+            <p class="error" id="dni-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Pago</legend>
+
+          <div class="field full">
+            <label for="card">Número de tarjeta</label>
+            <div class="input-wrap">
+              <input id="card" name="card" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" aria-describedby="card-error">
+              <span class="badge" id="card-badge"></span>
+            </div>
+            <p class="error" id="card-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="expiry">Caducidad</label>
+            <input id="expiry" name="expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" aria-describedby="expiry-error">
+            <p class="error" id="expiry-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="cvc">CVC</label>
+            <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" aria-describedby="cvc-hint cvc-error">
+            <p class="hint" id="cvc-hint">Los 3 dígitos del reverso (4 en Amex)</p>
+            <p class="error" id="cvc-error"></p>
+          </div>
+
+          <div class="field full">
+            <label class="checkbox">
+              <input id="terms" name="terms" type="checkbox" aria-describedby="terms-error">
+              Acepto las condiciones del servicio y la política de privacidad
+            </label>
+            <p class="error" id="terms-error"></p>
+          </div>
+        </fieldset>
+
+        <button class="submit" type="submit">Crear cuenta y pagar 9,99 €</button>
+      </form>
+    </main>
+  </div>
+
+  <dialog id="success">
+    <div style="font-size: 2.6rem">🎉</div>
+    <h2>¡Registro completado!</h2>
+    <dl id="success-data"></dl>
+    <button class="submit" id="close-dialog">Volver a empezar</button>
+  </dialog>
+
+
+
+</body></html>
